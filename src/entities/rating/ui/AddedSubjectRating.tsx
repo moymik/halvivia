@@ -31,7 +31,7 @@ export function AddedSubjectRating({ userId, subject, children }: Props) {
           <SetRatingRadio
             subject={subject}
             userId={userId}
-            buttonVariant="light"
+            buttonVariant="dark"
             handleSuccessChange={setRating}
           />
         </div>

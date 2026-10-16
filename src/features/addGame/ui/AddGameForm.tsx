@@ -140,7 +140,7 @@ export function AddGameForm() {
 
   if (addedGame) {
     return (
-      <div className="text-text-inverse flex w-full flex-col items-center gap-8">
+      <div className="text-text-primary flex w-full flex-col items-center gap-8">
         <p className="text-center text-base font-medium">Игра добавлена: {addedGame.name}</p>
         {userId && (
           <AddedSubjectRating userId={userId} subject={{ type: 'game', id: addedGame.id }}>
@@ -160,7 +160,7 @@ export function AddGameForm() {
   }
 
   return (
-    <div className="text-text-inverse flex w-full flex-col gap-4">
+    <div className="text-text-primary flex w-full flex-col gap-4">
       <form className="flex" onSubmit={(event) => void handleSearch(event)}>
         <Input
           searchIcon={'textEmpty'}
@@ -233,7 +233,7 @@ export function AddGameForm() {
         </Button>
       </form>
 
-      {isSearching && <p className="text-text-inverse-500 text-sm">Ищем в Steam...</p>}
+      {isSearching && <p className="text-text-primary-500 text-sm">Ищем в Steam...</p>}
       {errorMessage && <p className="text-error text-sm">{errorMessage}</p>}
     </div>
   );

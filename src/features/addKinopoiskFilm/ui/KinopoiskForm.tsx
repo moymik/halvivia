@@ -133,18 +133,17 @@ export function KinopoiskForm() {
           value={keyword}
           onChange={(e) => {
             const value = e.target.value;
-
             setKeyword(value);
             debouncedSearch(value);
           }}
-          searchIcon={'textEmpty'}
+          searchIcon={'always'}
           placeholder="Поиск"
           className="text-sm md:text-base lg:text-xl"
           type="text"
         />
 
         {keyword.length === 0 && (
-          <label className="text-text-inverse-500 text-xs lg:text-sm">Введи название фильма</label>
+          <label className="text-text-primary-500 text-xs lg:text-sm">Введи название фильма</label>
         )}
 
         <SearchBox show={keyword.length > 2}>
@@ -153,7 +152,7 @@ export function KinopoiskForm() {
           {error && <p>{error}</p>}
 
           <div className="flex flex-col items-start gap-4 lg:items-center">
-            <div className="h-91.25 w-full overflow-y-scroll">
+            <div className="max-h-[35dvh] w-full overflow-y-scroll">
               <ul className="flex flex-col gap-1">
                 {data?.map((film) => (
                   <li key={film.filmId}>
@@ -183,7 +182,7 @@ export function KinopoiskForm() {
           keyword.length === 0 ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        <div className="text-text-inverse-200 flex flex-row items-center gap-4 text-sm md:text-lg">
+        <div className="text-text-primary-200 flex flex-row items-center gap-4 text-sm md:text-lg">
           <hr className="flex-1" />
           или
           <hr className="flex-1" />
@@ -215,7 +214,6 @@ export function KinopoiskForm() {
           disabled={isPending || !isValidOrEmpty}
           onClick={onSubmit}
           type="button"
-          variant="primaryOnLight"
           className="w-full lg:text-xl"
         >
           {isPending ? 'Добавление...' : 'Добавить'}

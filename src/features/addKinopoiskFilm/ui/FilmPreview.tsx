@@ -10,7 +10,7 @@ export type FilmPreviewProps = {
 
 export function FilmPreview({ film, onAdd, isPending }: FilmPreviewProps) {
   return (
-    <div className="hover:bg-bg-gray-100 flex h-19 items-center gap-3">
+    <div className="hover:bg-primary-200 text-text-primary flex h-19 items-center gap-3">
       {/* Poster */}
       <img
         src={film.posterUrlPreview}

@@ -22,8 +22,6 @@ const dialogClassName =
 const closeButtonClassName =
   'absolute top-4 right-4 flex cursor-pointer items-center gap-1 text-xs opacity-50 transition-opacity hover:opacity-100';
 
-const titleClassName = 'text-[clamp(20px,1.5vw,32px)] font-semibold lg:font-bold';
-
 const variants = {
   light: {
     dialog: '',
@@ -44,6 +42,8 @@ const variants = {
   }
 >;
 
+const titleClassNameDefaults = 'text-[clamp(20px,1.5vw,32px)] font-semibold';
+
 const focusableElementSelector = [
   'a[href]',
   'button:not([disabled])',
@@ -61,6 +61,7 @@ type DialogProps = {
   className?: string;
   closeLabel?: string;
   onClose: () => void;
+  titleClassName?: string;
 };
 
 export function Dialog({
@@ -70,7 +71,8 @@ export function Dialog({
   onClose,
   className,
   closeLabel,
-  variant = 'light',
+  variant = 'dark',
+  titleClassName = '',
 }: DialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -173,7 +175,10 @@ export function Dialog({
         </button>
 
         {title && (
-          <h2 id={titleId} className={cn(titleClassName, variantStyles.title)}>
+          <h2
+            id={titleId}
+            className={cn(titleClassNameDefaults, variantStyles.title, titleClassName)}
+          >
             {title}
           </h2>
         )}

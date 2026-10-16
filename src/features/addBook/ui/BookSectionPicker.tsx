@@ -19,7 +19,7 @@ export function BookSectionPicker({ selectedSections, onChange }: BookSectionPic
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-text-inverse-500 text-sm">Разделы</legend>
+      <legend className="text-text-primary-700 text-sm">Разделы</legend>
       <div className="flex flex-wrap gap-2">
         {BOOK_SECTIONS.map((section) => {
           const isSelected = selectedSectionIds.has(section.id);
@@ -33,7 +33,7 @@ export function BookSectionPicker({ selectedSections, onChange }: BookSectionPic
               className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
                 isSelected
                   ? 'border-primary bg-primary text-text-primary'
-                  : 'border-border-inverse-200 text-text-inverse-500 hover:border-primary hover:text-text-inverse'
+                  : 'border-border-inverse-200 text-text-primary-500 hover:border-primary hover:text-text-primary'
               }`}
             >
               {section.label}

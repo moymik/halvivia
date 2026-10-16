@@ -16,8 +16,8 @@ export function SearchResultItem({ book, isSelected, onSelect }: SearchResultIte
     <button
       type="button"
       onClick={() => onSelect(book)}
-      className={`border-border-inverse-200 grid grid-cols-[48px_minmax(0,1fr)_24px] gap-3 border-b py-3 text-left transition-colors last:border-b-0 ${
-        isSelected ? 'bg-border-inverse-200/30' : 'hover:bg-border-inverse-200/20'
+      className={`border-border-inverse-200 text-text-primary grid grid-cols-[48px_minmax(0,1fr)_24px] gap-3 border-b py-3 text-left transition-colors last:border-b-0 ${
+        isSelected ? 'hover: bg-primary-300' : 'hover:bg-primary-200'
       }`}
     >
       <span className="relative h-18 w-12 overflow-hidden bg-neutral-200">
@@ -37,7 +37,7 @@ export function SearchResultItem({ book, isSelected, onSelect }: SearchResultIte
       </span>
       <span className="min-w-0">
         <span className="line-clamp-1 text-base leading-tight font-bold">{book.title}</span>
-        <span className="text-text-inverse-500 mt-1 line-clamp-1 text-sm">
+        <span className="text-text-primary-500 mt-1 line-clamp-1 text-sm">
           {getBookSubtitle(book) || 'Данные об авторе не найдены'}
         </span>
         {rating && (

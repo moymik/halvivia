@@ -16,7 +16,7 @@ const variants = {
 };
 
 export function Input({
-  variant = 'light',
+  variant = 'dark',
   searchIcon = 'none',
   className,
   placeholder,
