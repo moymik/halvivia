@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/entities/games/model/types';
-import { AddedSubjectRating } from '@/entities/rating/ui/AddedSubjectRating';
-import { useCurrentUserStore } from '@/entities/user/model/currentUserStore';
 import {
   addGameAction,
   addGameByUrlAction,
+  getGameSearchPreviewAction,
   searchGamesAction,
 } from '@/features/addGame/api/actions';
 import type { SteamGameSearchHit } from '@/features/addGame/model/types';
@@ -16,6 +15,8 @@ import { ROUTES } from '@/shared/config';
 import { Button } from '@/shared/ui/Button';
 import Input from '@/shared/ui/Input/Input';
 import { useAuthModalStore } from '@/features/auth/model/AuthModalStore';
+import { AddSubjectForm } from '@/features/addBook/ui/AddSubjectForm';
+import { GameSearchResultItem } from './GameSearchResultItem';
 
 const searchErrors = {
   UNAUTHORIZED: 'Добавлять игры могут только участники.',
@@ -36,7 +37,6 @@ const addErrors = {
 
 export function AddGameForm() {
   const router = useRouter();
-  const userId = useCurrentUserStore((state) => state.currentUser?.id);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SteamGameSearchHit[]>([]);
   const [selectedAppId, setSelectedAppId] = useState<number | null>(null);
@@ -45,42 +45,119 @@ export function AddGameForm() {
   const [isSearching, setIsSearching] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [addedGame, setAddedGame] = useState<Game | null>(null);
+  const searchRequestId = useRef(0);
+  const previewRequestId = useRef(0);
+  const [previewAppId, setPreviewAppId] = useState<number | null>(null);
 
-  function resetMessages() {
+  const resetMessages = useCallback(() => {
     setErrorMessage(null);
-  }
+  }, []);
 
-  async function handleSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    resetMessages();
-    setSelectedAppId(null);
+  const searchGames = useCallback(
+    async (query: string, requestId: number) => {
+      resetMessages();
+      setIsSearching(true);
 
-    if (!query.trim()) return;
+      try {
+        const result = await searchGamesAction(query);
 
-    setIsSearching(true);
-
-    try {
-      const result = await searchGamesAction(query);
-
-      if (!result.success) {
-        if (result.error === 'UNAUTHORIZED') {
-          useAuthModalStore.getState().openModal();
+        if (requestId !== searchRequestId.current) {
           return;
         }
 
-        setResults([]);
-        setErrorMessage(searchErrors[result.error]);
-        return;
-      }
+        if (!result.success) {
+          if (result.error === 'UNAUTHORIZED') {
+            useAuthModalStore.getState().openModal();
+            return;
+          }
 
-      setResults(result.games);
+          setResults([]);
+          setErrorMessage(searchErrors[result.error]);
+          return;
+        }
 
-      if (result.games.length === 0) {
-        setErrorMessage('Ничего не найдено.');
+        setResults(result.games);
+
+        if (result.games.length === 0) {
+          setErrorMessage('Ничего не найдено.');
+        }
+      } finally {
+        if (requestId === searchRequestId.current) {
+          setIsSearching(false);
+        }
       }
-    } finally {
+    },
+    [resetMessages],
+  );
+
+  function handleQueryChange(value: string) {
+    searchRequestId.current += 1;
+    previewRequestId.current += 1;
+    resetMessages();
+    setQuery(value);
+    setSelectedAppId(null);
+    setPreviewAppId(null);
+
+    if (value.trim().length < 2) {
+      setResults([]);
       setIsSearching(false);
     }
+  }
+
+  useEffect(() => {
+    const normalizedQuery = query.trim();
+    const requestId = searchRequestId.current + 1;
+    searchRequestId.current = requestId;
+
+    if (normalizedQuery.length < 2) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      void searchGames(normalizedQuery, requestId);
+    }, 450);
+
+    return () => window.clearTimeout(timeout);
+  }, [query, searchGames]);
+
+  async function handleSelectGame(game: SteamGameSearchHit) {
+    const requestId = previewRequestId.current + 1;
+    previewRequestId.current = requestId;
+    resetMessages();
+    setSelectedAppId(game.steamAppId);
+    setPreviewAppId(game.steamAppId);
+
+    const result = await getGameSearchPreviewAction(game.steamAppId);
+
+    if (requestId !== previewRequestId.current) {
+      return;
+    }
+
+    setPreviewAppId(null);
+
+    if (!result.success) {
+      if (result.error === 'UNAUTHORIZED') {
+        useAuthModalStore.getState().openModal();
+      }
+
+      return;
+    }
+
+    if (!result.preview) {
+      return;
+    }
+
+    setResults((currentResults) =>
+      currentResults.map((currentGame) =>
+        currentGame.steamAppId === result.preview?.steamAppId
+          ? {
+              ...currentGame,
+              headerImage: result.preview.headerImage ?? currentGame.headerImage,
+              shortDescription: result.preview.shortDescription,
+            }
+          : currentGame,
+      ),
+    );
   }
 
   async function handleAddSelected() {
@@ -134,108 +211,86 @@ export function AddGameForm() {
     setQuery('');
     setResults([]);
     setSelectedAppId(null);
+    setPreviewAppId(null);
     setSteamUrl('');
     resetMessages();
   }
 
-  if (addedGame) {
-    return (
-      <div className="text-text-primary flex w-full flex-col items-center gap-8">
-        <p className="text-center text-base font-medium">Игра добавлена: {addedGame.name}</p>
-        {userId && (
-          <AddedSubjectRating userId={userId} subject={{ type: 'game', id: addedGame.id }}>
-            <p className="text-center text-sm">{addedGame.name}</p>
-          </AddedSubjectRating>
-        )}
-        <Button
-          type="button"
-          variant="primaryOnLight"
-          className="w-full"
-          onClick={handleAddAnother}
-        >
-          Добавить ещё
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="text-text-primary flex w-full flex-col gap-4">
-      <form className="flex" onSubmit={(event) => void handleSearch(event)}>
+    <AddSubjectForm
+      addedSubject={addedGame}
+      subjectType="game"
+      onAddAnother={handleAddAnother}
+      addedClassName="text-text-primary flex w-full flex-col items-center gap-8"
+      renderSuccess={(game) => (
+        <p className="text-center text-base font-medium">Игра добавлена: {game.name}</p>
+      )}
+      renderRatingPreview={(game) => <p className="text-center text-sm">{game.name}</p>}
+    >
+      <div className="text-text-primary flex w-full flex-col gap-4">
         <Input
           searchIcon={'textEmpty'}
           value={query}
-          onChange={(event) => {
-            resetMessages();
-            setQuery(event.target.value);
-          }}
+          onChange={(event) => handleQueryChange(event.target.value)}
           aria-label="Поиск игры в Steam"
           placeholder="Название игры"
           className="h-10 rounded-lg pr-8 text-sm"
           disabled={isAdding}
         />
-      </form>
 
-      {results.length > 0 && (
-        <ul className="max-h-64 overflow-y-auto">
-          {results.map((game) => {
-            const isSelected = game.steamAppId === selectedAppId;
+        {results.length > 0 && (
+          <ul className="max-h-64 overflow-y-auto">
+            {results.map((game) => {
+              return (
+                <li key={game.steamAppId}>
+                  <GameSearchResultItem
+                    game={game}
+                    isSelected={game.steamAppId === selectedAppId}
+                    isPreviewLoading={game.steamAppId === previewAppId}
+                    onSelect={(selectedGame) => void handleSelectGame(selectedGame)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
-            return (
-              <li key={game.steamAppId}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetMessages();
-                    setSelectedAppId(game.steamAppId);
-                  }}
-                  className={`border-border-inverse-200 w-full border-b py-3 text-left text-sm font-medium last:border-b-0 ${
-                    isSelected ? 'bg-border-inverse-200/30' : 'hover:bg-border-inverse-200/20'
-                  }`}
-                >
-                  {game.releaseYear == null ? game.name : `${game.name} (${game.releaseYear})`}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <Button
-        disabled={selectedAppId == null || isAdding || isSearching}
-        type="button"
-        variant="primaryOnLight"
-        className="w-full"
-        onClick={() => void handleAddSelected()}
-      >
-        {isAdding ? 'Добавление...' : 'Добавить из поиска'}
-      </Button>
-
-      <form className="flex flex-col gap-3" onSubmit={(event) => void handleAddByUrl(event)}>
-        <Input
-          value={steamUrl}
-          onChange={(event) => {
-            resetMessages();
-            setSteamUrl(event.target.value);
-          }}
-          aria-label="Ссылка на игру в Steam"
-          placeholder="https://store.steampowered.com/app/…"
-          className="h-10 rounded-lg text-sm"
-          disabled={isAdding}
-        />
         <Button
-          disabled={!steamUrl.trim() || isAdding}
-          type="submit"
-          variant="outlineBlue"
+          disabled={selectedAppId == null || isAdding || isSearching}
+          type="button"
+          variant="primaryOnLight"
           className="w-full"
+          onClick={() => void handleAddSelected()}
         >
-          Добавить по ссылке
+          {isAdding ? 'Добавление...' : 'Добавить из поиска'}
         </Button>
-      </form>
 
-      {isSearching && <p className="text-text-primary-500 text-sm">Ищем в Steam...</p>}
-      {errorMessage && <p className="text-error text-sm">{errorMessage}</p>}
-    </div>
+        <form className="flex flex-col gap-3" onSubmit={(event) => void handleAddByUrl(event)}>
+          <Input
+            value={steamUrl}
+            onChange={(event) => {
+              resetMessages();
+              setSteamUrl(event.target.value);
+            }}
+            aria-label="Ссылка на игру в Steam"
+            placeholder="https://store.steampowered.com/app/…"
+            className="h-10 rounded-lg text-sm"
+            disabled={isAdding}
+          />
+          <Button
+            disabled={!steamUrl.trim() || isAdding}
+            type="submit"
+            variant="outlineBlue"
+            className="w-full"
+          >
+            Добавить по ссылке
+          </Button>
+        </form>
+
+        {isSearching && <p className="text-text-primary-500 text-sm">Ищем в Steam...</p>}
+        {errorMessage && <p className="text-error text-sm">{errorMessage}</p>}
+      </div>
+    </AddSubjectForm>
   );
 }
 

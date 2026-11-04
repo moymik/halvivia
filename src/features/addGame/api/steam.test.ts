@@ -133,7 +133,12 @@ describe('searchSteamGames', () => {
       if (url.includes('storesearch')) {
         return jsonResponse({
           items: [
-            { id: 413150, name: 'Stardew Valley', type: 'app' },
+            {
+              id: 413150,
+              name: 'Stardew Valley',
+              type: 'app',
+              tiny_image: 'https://shared.akamai.steamstatic.com/stardew.jpg',
+            },
             { id: 620, name: 'Portal 2', type: 'app' },
             { id: 440820, name: 'Stardew Valley Soundtrack', type: 'app' },
             { id: 2378500, name: "Baldur's Gate 3 - Digital Deluxe Edition DLC", type: 'app' },
@@ -156,8 +161,20 @@ describe('searchSteamGames', () => {
     });
 
     await expect(searchSteamGames('stardew')).resolves.toEqual([
-      { steamAppId: 413150, name: 'Stardew Valley', releaseYear: 2016 },
-      { steamAppId: 620, name: 'Portal 2', releaseYear: null },
+      {
+        steamAppId: 413150,
+        name: 'Stardew Valley',
+        releaseYear: 2016,
+        headerImage: 'https://shared.akamai.steamstatic.com/stardew.jpg',
+        shortDescription: null,
+      },
+      {
+        steamAppId: 620,
+        name: 'Portal 2',
+        releaseYear: null,
+        headerImage: null,
+        shortDescription: null,
+      },
     ]);
 
     const browseCall = fetchMock.mock.calls
@@ -200,8 +217,20 @@ describe('searchSteamGames', () => {
     });
 
     await expect(searchSteamGames("Assassin's")).resolves.toEqual([
-      { steamAppId: 33230, name: "Assassin's Creed 2", releaseYear: 2010 },
-      { steamAppId: 999, name: 'Unclassified', releaseYear: null },
+      {
+        steamAppId: 33230,
+        name: "Assassin's Creed 2",
+        releaseYear: 2010,
+        headerImage: null,
+        shortDescription: null,
+      },
+      {
+        steamAppId: 999,
+        name: 'Unclassified',
+        releaseYear: null,
+        headerImage: null,
+        shortDescription: null,
+      },
     ]);
     expect(
       fetchMock.mock.calls.filter(([input]) => String(input).includes('GetItems')),

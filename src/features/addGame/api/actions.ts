@@ -10,8 +10,13 @@ import { after } from 'next/server';
 import { mirrorGameHeaderImage } from './mirrorGameHeaderImage';
 import { updateTag } from 'next/cache';
 import { cacheTags } from '@/shared/lib/cache';
-import type { SteamGameSearchHit } from '@/features/addGame/model/types';
-import { parseSteamAppUrl, resolveSteamGame, searchSteamGames } from './steam';
+import type { SteamGameSearchHit, SteamGameSearchPreview } from '@/features/addGame/model/types';
+import {
+  fetchSteamGameSearchPreview,
+  parseSteamAppUrl,
+  resolveSteamGame,
+  searchSteamGames,
+} from './steam';
 
 type SearchGamesResult =
   | { success: true; games: SteamGameSearchHit[] }
@@ -38,6 +43,10 @@ type AddGameResult =
         | 'RATE_LIMITED'
         | 'ADD_FAILED';
     };
+
+type GameSearchPreviewResult =
+  | { success: true; preview: SteamGameSearchPreview | null }
+  | { success: false; error: 'UNAUTHORIZED' | 'PREVIEW_FAILED' };
 
 const SEARCH_QUERY_MAX_LENGTH = 120;
 const SEARCH_RATE_LIMIT = 30;
@@ -99,6 +108,30 @@ export async function searchGamesAction(query: string): Promise<SearchGamesResul
   } catch (error) {
     console.error(error);
     return { success: false, error: 'SEARCH_FAILED' };
+  }
+}
+
+export async function getGameSearchPreviewAction(
+  steamAppId: number,
+): Promise<GameSearchPreviewResult> {
+  const session = await verifySession();
+
+  if (session.status === 'unauthenticated' || session.payload.role !== 'MEMBER') {
+    return { success: false, error: 'UNAUTHORIZED' };
+  }
+
+  if (!Number.isInteger(steamAppId) || steamAppId <= 0) {
+    return { success: true, preview: null };
+  }
+
+  try {
+    return {
+      success: true,
+      preview: await fetchSteamGameSearchPreview(steamAppId),
+    };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'PREVIEW_FAILED' };
   }
 }
 

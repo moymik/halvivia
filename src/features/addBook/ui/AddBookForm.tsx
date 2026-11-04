@@ -14,14 +14,11 @@ import { useBookSearch } from '../model/useBookSearch';
 import { AddBookStatusMessage } from './AddBookStatusMessage';
 import { BookSectionPicker } from './BookSectionPicker';
 import { SearchResultsPanel } from './SearchResultsPanel';
-import { AddedSubjectRating } from '@/entities/rating/ui/AddedSubjectRating';
 import BookRatingPreview from '@/features/addBook/ui/BookRatingPreview';
-import { useCurrentUserStore } from '@/entities/user/model/currentUserStore';
+import { AddSubjectForm } from './AddSubjectForm';
 
 export function AddBookForm() {
   const [addedBook, setAddedBook] = useState<Book | null>(null);
-
-  const userId = useCurrentUserStore((state) => state.currentUser?.id);
 
   const {
     query,
@@ -73,79 +70,58 @@ export function AddBookForm() {
     resetStatus();
   }
 
-  if (addedBook) {
-    return (
-      <div className="text-text-inverse flex w-full flex-col items-center gap-8">
+  return (
+    <AddSubjectForm
+      addedSubject={addedBook}
+      subjectType="book"
+      onAddAnother={handleAddAnother}
+      addedClassName="text-text-inverse flex w-full flex-col items-center gap-8"
+      renderSuccess={(book) => (
         <AddBookStatusMessage
-          status={{
-            type: 'success',
-            message: 'Книга добавлена',
-            bookId: addedBook.id,
-          }}
+          status={{ type: 'success', message: 'Книга добавлена', bookId: book.id }}
+        />
+      )}
+      renderRatingPreview={(book) => <BookRatingPreview book={book} />}
+    >
+      <div className="text-text-inverse flex w-full flex-col gap-3">
+        <form className="flex" onSubmit={handleSearch}>
+          <Input
+            searchIcon={'textEmpty'}
+            value={query}
+            onChange={(event) => handleQueryChange(event.target.value)}
+            aria-label="Поиск книги"
+            placeholder="Название, автор или ISBN"
+            className="h-10 rounded-lg pr-8 text-sm"
+            disabled={isAdding}
+          />
+        </form>
+
+        <SearchResultsPanel
+          results={results}
+          selectedBook={selectedBook}
+          isSearching={isSearching}
+          onSelect={handleSelect}
         />
 
-        {userId && (
-          <AddedSubjectRating
-            userId={userId}
-            subject={{
-              type: 'book',
-              id: addedBook.id,
-            }}
-          >
-            <BookRatingPreview book={addedBook} />
-          </AddedSubjectRating>
+        {selectedBook && (
+          <BookSectionPicker selectedSections={selectedSections} onChange={setSelectedSections} />
         )}
+
+        {errorMessage && <p className="text-error text-sm">{errorMessage}</p>}
+
+        <AddBookStatusMessage status={status} />
+
         <Button
+          disabled={!selectedBook || isAdding}
           type="button"
           variant="primaryOnLight"
           className="w-full"
-          onClick={handleAddAnother}
+          onClick={() => void handleAddBook()}
         >
-          Добавить ещё
+          {isAdding ? 'Добавление...' : 'Добавить'}
         </Button>
       </div>
-    );
-  }
-
-  return (
-    <div className="text-text-inverse flex w-full flex-col gap-3">
-      <form className="flex" onSubmit={handleSearch}>
-        <Input
-          searchIcon={'textEmpty'}
-          value={query}
-          onChange={(event) => handleQueryChange(event.target.value)}
-          aria-label="Поиск книги"
-          placeholder="Название, автор или ISBN"
-          className="h-10 rounded-lg pr-8 text-sm"
-          disabled={isAdding}
-        />
-      </form>
-
-      <SearchResultsPanel
-        results={results}
-        selectedBook={selectedBook}
-        isSearching={isSearching}
-        onSelect={handleSelect}
-      />
-
-      {selectedBook && (
-        <BookSectionPicker selectedSections={selectedSections} onChange={setSelectedSections} />
-      )}
-
-      {errorMessage && <p className="text-error text-sm">{errorMessage}</p>}
-
-      <AddBookStatusMessage status={status} />
-
-      <Button
-        disabled={!selectedBook || isAdding}
-        type="button"
-        variant="primaryOnLight"
-        className="w-full"
-        onClick={() => void handleAddBook()}
-      >
-        {isAdding ? 'Добавление...' : 'Добавить'}
-      </Button>
-    </div>
+    </AddSubjectForm>
   );
 }
 

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { allowedSteamImageUrl } from '@/entities/games/model/steam';
 import type { NewGameInput } from '@/entities/games/model/types';
-import type { SteamGameSearchHit } from '@/features/addGame/model/types';
+import type { SteamGameSearchHit, SteamGameSearchPreview } from '@/features/addGame/model/types';
 import { z } from 'zod';
 
 const STORE_SEARCH_URL = 'https://store.steampowered.com/api/storesearch/';
@@ -28,6 +28,7 @@ const storeSearchSchema = z
             id: z.number(),
             name: z.string(),
             type: z.string(),
+            tiny_image: z.string().optional(),
           })
           .passthrough(),
       )
@@ -250,6 +251,27 @@ async function fetchGameReleaseYears(appIds: number[]) {
   return releaseYears;
 }
 
+export async function fetchSteamGameSearchPreview(
+  steamAppId: number,
+): Promise<SteamGameSearchPreview | null> {
+  const url = new URL(APP_DETAILS_URL);
+  url.searchParams.set('appids', String(steamAppId));
+  url.searchParams.set('l', 'russian');
+
+  const payload = z.record(z.string(), appDetailsSchema).parse(await fetchJson(url.toString()));
+  const entry = appDetailsEntry(payload, steamAppId);
+
+  if (!entry?.success || !entry.data || entry.data.type !== 'game') {
+    return null;
+  }
+
+  return {
+    steamAppId,
+    headerImage: allowedSteamImageUrl(entry.data.header_image),
+    shortDescription: entry.data.short_description?.trim() || null,
+  };
+}
+
 export async function searchSteamGames(query: string): Promise<SteamGameSearchHit[]> {
   const url = new URL(STORE_SEARCH_URL);
   url.searchParams.set('term', query);
@@ -262,6 +284,8 @@ export async function searchSteamGames(query: string): Promise<SteamGameSearchHi
     .map((item) => ({
       steamAppId: item.id,
       name: item.name.trim(),
+      headerImage: allowedSteamImageUrl(item.tiny_image),
+      shortDescription: null,
     }));
 
   if (hits.length === 0) {
@@ -270,13 +294,13 @@ export async function searchSteamGames(query: string): Promise<SteamGameSearchHi
 
   const releaseYears = await fetchGameReleaseYears(hits.map((hit) => hit.steamAppId));
 
-  return hits
+  const gameHits = hits
     .filter((hit) => releaseYears.has(hit.steamAppId))
-    .slice(0, SEARCH_RESULTS_LIMIT)
-    .map((hit) => ({
-      ...hit,
-      releaseYear: releaseYears.get(hit.steamAppId) ?? null,
-    }));
+    .slice(0, SEARCH_RESULTS_LIMIT);
+  return gameHits.map((hit) => ({
+    ...hit,
+    releaseYear: releaseYears.get(hit.steamAppId) ?? null,
+  }));
 }
 
 export type SteamResolveResult =

@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
         hostname: 'cdn.cloudflare.steamstatic.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'shared.fastly.steamstatic.com',
+        pathname: '/**',
+      },
       new URL(`https://${process.env.NEXT_PUBLIC_BLOB_ID}.public.blob.vercel-storage.com/**`),
       new URL(`https://ik.imagekit.io/${process.env.NEXT_PUBLIC_IMAGEKIT_ID}/**`),
     ],

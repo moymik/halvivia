@@ -3,6 +3,7 @@ const STEAM_IMAGE_HOSTS = new Set([
   'store.akamai.steamstatic.com',
   'cdn.akamai.steamstatic.com',
   'cdn.cloudflare.steamstatic.com',
+  'shared.fastly.steamstatic.com',
 ]);
 
 export function allowedSteamImageUrl(candidate?: string | null) {
