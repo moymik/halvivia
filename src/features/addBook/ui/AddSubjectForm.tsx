@@ -5,6 +5,7 @@ import { AddedSubjectRating } from '@/entities/rating/ui/AddedSubjectRating';
 import { useCurrentUserStore } from '@/entities/user/model/currentUserStore';
 import type { SubjectType } from '@/shared/model/subject/types';
 import { Button } from '@/shared/ui/Button';
+import { cn } from '@/shared';
 
 type IdentifiableSubject = {
   id: string;
@@ -38,7 +39,7 @@ export function AddSubjectForm<TSubject extends IdentifiableSubject>({
   }
 
   return (
-    <div className={addedClassName}>
+    <div className={cn(addedClassName, 'text-text-primary')}>
       {renderSuccess(addedSubject)}
 
       {userId && (

@@ -10,7 +10,7 @@ export function StatusBlock({ status, filmRef }: StatusBlockProps) {
     return (
       <div className="">
         Фильм успешно добавлен!&nbsp;
-        <Link className="bold text-success" href={filmRef as string}>
+        <Link className="bold text-primary underline" href={filmRef as string}>
           Ссылка
         </Link>
       </div>

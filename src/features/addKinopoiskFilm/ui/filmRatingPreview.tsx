@@ -24,12 +24,12 @@ export function FilmRatingPreview({ film }: Props) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Link href={getFilmRefById(film.id)}>
-          <h2 className="line-clamp-2 text-xl leading-tight font-bold">
+          <h2 className="text-text-primary line-clamp-2 text-xl leading-tight font-bold">
             {film.nameRu ?? film.nameOriginal}
           </h2>
         </Link>
 
-        <p className="text-text-inverse-500 mt-1 line-clamp-2 text-base">
+        <p className="text-text-primary-600 mt-1 line-clamp-2 text-base">
           {[
             film.countries?.map((country) => country).join(', '),
             film.genres?.map((genre) => genre.genre).join(', '),
@@ -41,13 +41,15 @@ export function FilmRatingPreview({ film }: Props) {
 
         {film.ratingKinopoisk != null && (
           <div className="mt-2 flex items-center gap-1.5">
-            <KinopoiskLogo classname={'inline'}></KinopoiskLogo>
-            <span className="text-base font-medium">{film.ratingKinopoisk}</span>
+            <KinopoiskLogo classname={'inline-flex'}></KinopoiskLogo>
+            <span className="text-text-primary font-medium">{film.ratingKinopoisk}</span>
           </div>
         )}
 
         {film.description && (
-          <p className="mt-3 line-clamp-4 text-base leading-relaxed">{film.description}</p>
+          <p className="text-text-primary-600 mt-3 line-clamp-4 text-base leading-relaxed">
+            {film.description}
+          </p>
         )}
       </div>
     </article>

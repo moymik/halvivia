@@ -1,5 +1,6 @@
 import { FilmSearchByKeywordItem } from '@/features/addKinopoiskFilm/model/types';
 import { Icon } from '@/shared/ui/icon';
+import kinopoiskLogoUrl from '@/shared/assets/kinopoisk-logo.svg?url';
 import Image from 'next/image';
 
 export type FilmPreviewProps = {
@@ -26,7 +27,7 @@ export function FilmPreview({ film, onAdd, isPending }: FilmPreviewProps) {
 
         {/* Secondary title */}
         {(film.nameEn || film.nameOriginal) && (
-          <p className="line-clamp-1 text-xs text-gray-500 lg:text-base">
+          <p className="text-text-primary-500 line-clamp-1 text-xs lg:text-base">
             {film.nameEn || film.nameOriginal}
           </p>
         )}
@@ -35,11 +36,11 @@ export function FilmPreview({ film, onAdd, isPending }: FilmPreviewProps) {
         {film.rating !== 'null' && film.rating && (
           <span className="flex flex-row items-center gap-1 text-xs lg:text-base">
             <Image
-              src="/kinopoisk-logo.png"
-              width={14}
-              height={14}
-              alt={'kinopoisk logo'}
-              className={'border-r-3.5 inline'}
+              src={kinopoiskLogoUrl}
+              alt="Кинопоиск"
+              width={12}
+              height={12}
+              className="inline h-3 w-3 shrink-0 object-contain"
             />
 
             {film.rating}

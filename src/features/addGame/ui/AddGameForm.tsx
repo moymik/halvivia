@@ -16,6 +16,7 @@ import { Button } from '@/shared/ui/Button';
 import Input from '@/shared/ui/Input/Input';
 import { useAuthModalStore } from '@/features/auth/model/AuthModalStore';
 import { AddSubjectForm } from '@/features/addBook/ui/AddSubjectForm';
+import GameRatingPreview from './GameRatingPreview';
 import { GameSearchResultItem } from './GameSearchResultItem';
 
 const searchErrors = {
@@ -225,7 +226,7 @@ export function AddGameForm() {
       renderSuccess={(game) => (
         <p className="text-center text-base font-medium">Игра добавлена: {game.name}</p>
       )}
-      renderRatingPreview={(game) => <p className="text-center text-sm">{game.name}</p>}
+      renderRatingPreview={(game) => <GameRatingPreview game={game} />}
     >
       <div className="text-text-primary flex w-full flex-col gap-4">
         <Input

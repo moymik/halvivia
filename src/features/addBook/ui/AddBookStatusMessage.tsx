@@ -12,9 +12,9 @@ export function AddBookStatusMessage({ status }: AddBookStatusMessageProps) {
 
   if (status.type === 'success') {
     return (
-      <p className="text-success text-sm">
+      <p className="text-text-primary text-sm">
         {status.message}.{' '}
-        <Link className="font-semibold" href={`/library/${status.bookId}`}>
+        <Link className="text-primary font-semibold underline" href={`/library/${status.bookId}`}>
           Открыть
         </Link>
       </p>

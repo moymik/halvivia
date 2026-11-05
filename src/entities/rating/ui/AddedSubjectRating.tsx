@@ -24,7 +24,7 @@ export function AddedSubjectRating({ userId, subject, children }: Props) {
     <div className="flex w-full flex-col items-center gap-8">
       {rating === null && (
         <div className="flex flex-col items-center gap-3">
-          <span className="text-text-inverse-200 text-sm md:text-base">
+          <span className="text-text-primary-500 text-sm md:text-base">
             Оцени {subjectLabels[subject.type]}
           </span>
 
