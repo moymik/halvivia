@@ -206,6 +206,7 @@ export async function createCommentsTable() {
       user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 
       content TEXT NOT NULL,
+      image_url TEXT,
 
       -- к чему относится комментарий (film | book)
       entity_type TEXT NOT NULL,
@@ -216,6 +217,11 @@ export async function createCommentsTable() {
 
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `;
+
+  await sql`
+    ALTER TABLE comments
+    ADD COLUMN IF NOT EXISTS image_url TEXT;
   `;
 
   await sql`

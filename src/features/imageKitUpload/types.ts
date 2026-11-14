@@ -1,1 +1,1 @@
-export type Folder = '/avatars' | '/posters' | '/books';
+export type Folder = '/avatars' | '/posters' | '/books' | '/comments';

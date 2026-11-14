@@ -8,6 +8,7 @@ export type DbComment = {
   id: string;
   user_id: string;
   content: string;
+  image_url: string | null;
   entity_type: CommentEntityType;
   entity_id: string;
   parent_id: string | null;
@@ -18,6 +19,7 @@ export type Comment = {
   id: string;
   userId: string;
   content: string;
+  imageUrl: string | null;
   entityType: CommentEntityType;
   entityId: string;
   parentId: string | null;

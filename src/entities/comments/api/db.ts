@@ -7,17 +7,19 @@ import { CommentEntityType, DbComment } from '@/entities/comments/model/types';
 export type CreateCommentParams = {
   userId: string;
   content: string;
+  imageUrl?: string | null;
   entityType: CommentEntityType;
   entityId: string;
   parentId?: string | null;
 };
 
 export async function createComment(params: CreateCommentParams): Promise<DbComment> {
-  const { userId, content, entityType, entityId, parentId = null } = params;
+  const { userId, content, imageUrl = null, entityType, entityId, parentId = null } = params;
   const rows = await sql`
     INSERT INTO comments (
       user_id,
       content,
+      image_url,
       entity_type,
       entity_id,
       parent_id
@@ -25,6 +27,7 @@ export async function createComment(params: CreateCommentParams): Promise<DbComm
     VALUES (
       ${userId},
       ${content},
+      ${imageUrl},
       ${entityType},
       ${entityId},
       ${parentId}

@@ -1,8 +1,10 @@
 import { CommentWithAuthor, CommentWithAuthorTree } from '@/widgets/CommentSection/model/types';
 import { useState } from 'react';
+import { Image } from '@imagekit/next';
 import UserAvatarMini from '@/entities/user/ui/UserAvatarMini';
 import { formatDate } from '../lib/utils';
 import UserLink from '@/pages/user/ui/UserLink';
+import { IMAGEKIT_URL_ENPOINT } from '@/shared/config';
 
 export function CommentNode({
   comment,
@@ -28,6 +30,17 @@ export function CommentNode({
             </h3>
           </UserLink>
           <p className={'text-sm leading-6 whitespace-pre-line lg:text-base'}>{comment.content}</p>
+          {comment.imageUrl && (
+            <Image
+              urlEndpoint={IMAGEKIT_URL_ENPOINT}
+              src={comment.imageUrl}
+              alt="Изображение в комментарии"
+              width={640}
+              height={480}
+              transformation={[{ width: 640, height: 640, crop: 'at_max' }]}
+              className="max-h-96 max-w-full rounded-xl object-contain"
+            />
+          )}
           <div className={'text-text-inverse-500 flex flex-row gap-6 text-xs lg:text-sm'}>
             <p>{formatDate(comment.createdAt)}</p>
             <button

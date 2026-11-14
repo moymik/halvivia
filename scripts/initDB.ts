@@ -1,8 +1,14 @@
 import 'dotenv/config';
-import { addHalvaScoreColumns, allowGameActivitySubject, createGamesTable } from './initSchema';
+import {
+  addHalvaScoreColumns,
+  allowGameActivitySubject,
+  createCommentsTable,
+  createGamesTable,
+} from './initSchema';
 
 async function main() {
   await createGamesTable();
+  await createCommentsTable();
   await allowGameActivitySubject();
   await addHalvaScoreColumns();
 }
