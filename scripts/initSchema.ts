@@ -538,6 +538,38 @@ export async function addHalvaScoreColumns() {
   `;
 }
 
+// Prefix and substring search in the header uses ILIKE. B-tree indexes cannot
+// serve `%query%`; trigram indexes keep those reads bounded as catalogs grow.
+// CONCURRENTLY avoids blocking catalog reads while this migration is applied.
+export async function addSearchIndexes() {
+  await sql`CREATE EXTENSION IF NOT EXISTS pg_trgm;`;
+
+  await sql`
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS films_name_ru_trgm_idx
+    ON films USING GIN (name_ru gin_trgm_ops);
+  `;
+  await sql`
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS films_name_en_trgm_idx
+    ON films USING GIN (name_en gin_trgm_ops);
+  `;
+  await sql`
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS films_name_original_trgm_idx
+    ON films USING GIN (name_original gin_trgm_ops);
+  `;
+  await sql`
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS books_title_trgm_idx
+    ON books USING GIN (title gin_trgm_ops);
+  `;
+  await sql`
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS books_subtitle_trgm_idx
+    ON books USING GIN (subtitle gin_trgm_ops);
+  `;
+  await sql`
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS games_name_trgm_idx
+    ON games USING GIN (name gin_trgm_ops);
+  `;
+}
+
 export async function allowGameActivitySubject() {
   await sql`
     DO $$

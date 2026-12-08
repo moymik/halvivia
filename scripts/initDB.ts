@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import {
   addHalvaScoreColumns,
+  addSearchIndexes,
   allowGameActivitySubject,
   createCommentsTable,
   createGamesTable,
@@ -11,6 +12,7 @@ async function main() {
   await createCommentsTable();
   await allowGameActivitySubject();
   await addHalvaScoreColumns();
+  await addSearchIndexes();
 }
 
 const isDirectRun =
